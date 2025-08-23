@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}My Borrowings - LibraryHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="fw-bold">
+                <i class="fas fa-bookmark text-primary me-2"></i>
+                My Borrowings
+            </h1>
+            <p class="text-muted">Manage your borrowed books and track due dates</p>
+        </div>
+    </div>
+
+    <!-- Current Borrowings -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-clock me-2"></i>
+                Current Borrowings ({{ current_borrowings.count }})
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if current_borrowings %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Author</th>
+                                <th>Borrowed Date</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for borrowing in current_borrowings %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if borrowing.book.cover_image %}
+                                            <img src="{{ borrowing.book.cover_image.url }}" alt="{{ borrowing.book.title }}" 
+                                                 style="width: 40px; height: 50px; object-fit: cover;" class="me-3">
+                                        {% else %}
+                                            <div class="bg-light me-3 d-flex align-items-center justify-content-center" 
+                                                 style="width: 40px; height: 50px;">
+                                                <i class="fas fa-book text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <strong>{{ borrowing.book.title }}</strong>
+                                            {% if borrowing.book.category %}
+                                                <br><small class="text-muted">{{ borrowing.book.category.name }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ borrowing.book.author.name }}</td>
+                                <td>{{ borrowing.borrowed_date|date:"M j, Y" }}</td>
+                                <td>
+                                    {% if borrowing.is_overdue %}
+                                        <span class="text-danger fw-bold">{{ borrowing.due_date|date:"M j, Y" }}</span>
+                                    {% else %}
+                                        {{ borrowing.due_date|date:"M j, Y" }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if borrowing.is_overdue %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            Overdue ({{ borrowing.days_overdue }} days)
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>
+                                            On Loan
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'library:return_book' borrowing.id %}" class="btn btn-success btn-sm">
+                                        <i class="fas fa-undo me-1"></i>Return
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-book-open text-muted mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="text-muted">No current borrowings</h5>
+                    <p class="text-muted">You haven't borrowed any books yet.</p>
+                    <a href="{% url 'library:book_list' %}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>Browse Books
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Past Borrowings -->
+    <div class="card">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-history me-2"></i>
+                Borrowing History ({{ past_borrowings.count }})
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if past_borrowings %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Author</th>
+                                <th>Borrowed Date</th>
+                                <th>Returned Date</th>
+                                <th>Status</th>
+                                <th>Fine</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for borrowing in past_borrowings %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if borrowing.book.cover_image %}
+                                            <img src="{{ borrowing.book.cover_image.url }}" alt="{{ borrowing.book.title }}" 
+                                                 style="width: 40px; height: 50px; object-fit: cover;" class="me-3">
+                                        {% else %}
+                                            <div class="bg-light me-3 d-flex align-items-center justify-content-center" 
+                                                 style="width: 40px; height: 50px;">
+                                                <i class="fas fa-book text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <strong>{{ borrowing.book.title }}</strong>
+                                            {% if borrowing.book.category %}
+                                                <br><small class="text-muted">{{ borrowing.book.category.name }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ borrowing.book.author.name }}</td>
+                                <td>{{ borrowing.borrowed_date|date:"M j, Y" }}</td>
+                                <td>
+                                    {% if borrowing.returned_date %}
+                                        {{ borrowing.returned_date|date:"M j, Y" }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if borrowing.status == 'returned' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Returned
+                                        </span>
+                                    {% elif borrowing.status == 'overdue' %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>Overdue
+                                        </span>
+                                    {% elif borrowing.status == 'lost' %}
+                                        <span class="badge bg-dark">
+                                            <i class="fas fa-times me-1"></i>Lost
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if borrowing.fine_amount > 0 %}
+                                        <span class="text-danger fw-bold">${{ borrowing.fine_amount }}</span>
+                                    {% else %}
+                                        <span class="text-muted">$0.00</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history text-muted mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="text-muted">No borrowing history</h5>
+                    <p class="text-muted">Your borrowing history will appear here once you return books.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

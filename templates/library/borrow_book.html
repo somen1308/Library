@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Borrow {{ book.title }} - LibraryHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-bookmark me-2"></i>
+                        Borrow Book
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            {% if book.cover_image %}
+                                <img src="{{ book.cover_image.url }}" class="img-fluid rounded" alt="{{ book.title }}">
+                            {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="fas fa-book text-muted" style="font-size: 3rem;"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <h5 class="fw-bold">{{ book.title }}</h5>
+                            <p class="text-muted">by {{ book.author.name }}</p>
+                            {% if book.category %}
+                                <span class="badge bg-primary">{{ book.category.name }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Borrowing Information
+                        </h6>
+                        <ul class="mb-0">
+                            <li><strong>Due Date:</strong> {{ due_date|date:"F j, Y" }}</li>
+                            <li><strong>Loan Period:</strong> 14 days</li>
+                            <li><strong>Fine:</strong> $0.50 per day after due date</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check me-2"></i>
+                                Confirm Borrow
+                            </button>
+                            <a href="{% url 'library:book_detail' book.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

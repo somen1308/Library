@@ -1,0 +1,92 @@
+{% extends 'base.html' %} {% block title %}Return {{ borrowing.book.title }} -
+LibraryHub{% endblock %} {% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h4 class="mb-0">
+            <i class="fas fa-undo me-2"></i>
+            Return Book
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="row mb-4">
+            <div class="col-md-4">
+              {% if borrowing.book.cover_image %}
+              <img
+                src="{{ borrowing.book.cover_image.url }}"
+                class="img-fluid rounded"
+                alt="{{ borrowing.book.title }}"
+              />
+              {% else %}
+              <div
+                class="bg-light rounded d-flex align-items-center justify-content-center"
+                style="height: 200px"
+              >
+                <i class="fas fa-book text-muted" style="font-size: 3rem"></i>
+              </div>
+              {% endif %}
+            </div>
+            <div class="col-md-8">
+              <h5 class="fw-bold">{{ borrowing.book.title }}</h5>
+              <p class="text-muted">by {{ borrowing.book.author.name }}</p>
+              {% if borrowing.book.category %}
+              <span class="badge bg-primary"
+                >{{ borrowing.book.category.name }}</span
+              >
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="alert alert-info">
+            <h6 class="alert-heading">
+              <i class="fas fa-info-circle me-2"></i>
+              Borrowing Information
+            </h6>
+            <ul class="mb-0">
+              <li>
+                <strong>Borrowed Date:</strong> {{
+                borrowing.borrowed_date|date:"F j, Y" }}
+              </li>
+              <li>
+                <strong>Due Date:</strong> {{ borrowing.due_date|date:"F j, Y"
+                }}
+              </li>
+              {% if borrowing.is_overdue %}
+              <li>
+                <strong class="text-danger">Days Overdue:</strong> {{
+                borrowing.days_overdue }} days
+              </li>
+              <li>
+                <strong class="text-danger">Fine Amount:</strong> ${{
+                borrowing.fine_amount }}
+              </li>
+              {% else %}
+              <li><strong class="text-success">Status:</strong> On time</li>
+              {% endif %}
+            </ul>
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-check me-2"></i>
+                Confirm Return
+              </button>
+              <a
+                href="{% url 'library:my_borrowings' %}"
+                class="btn btn-outline-secondary"
+              >
+                <i class="fas fa-arrow-left me-2"></i>
+                Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

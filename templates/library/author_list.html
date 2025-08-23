@@ -1,0 +1,175 @@
+{% extends 'base.html' %} {% block title %}Authors - LibraryHub{% endblock %} {%
+block content %}
+<div class="container mt-4">
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <h1 class="fw-bold">
+        <i class="fas fa-user-edit text-primary me-2"></i>
+        Authors
+      </h1>
+      <p class="text-muted">
+        Discover the brilliant minds behind our book collection
+      </p>
+    </div>
+  </div>
+
+  <!-- Search Section -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="get" class="row g-3">
+        <div class="col-md-8">
+          <label for="search" class="form-label">Search Authors</label>
+          <input
+            type="text"
+            class="form-control"
+            id="search"
+            name="search"
+            value="{{ search_query }}"
+            placeholder="Search by name, bio, or nationality..."
+          />
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="fas fa-search me-1"></i>Search
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results Count -->
+  <div class="row mb-3">
+    <div class="col">
+      <p class="text-muted">
+        Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{
+        page_obj.paginator.count }} authors
+      </p>
+    </div>
+  </div>
+
+  <!-- Authors Grid -->
+  <div class="row g-4">
+    {% for author in page_obj %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-3">
+            <div
+              class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3"
+              style="width: 60px; height: 60px"
+            >
+              <i
+                class="fas fa-user-edit text-white"
+                style="font-size: 1.5rem"
+              ></i>
+            </div>
+            <div>
+              <h5 class="card-title fw-bold mb-1">{{ author.name }}</h5>
+              {% if author.nationality %}
+              <span class="badge bg-secondary">{{ author.nationality }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if author.bio %}
+          <p class="card-text text-muted">{{ author.bio|truncatewords:20 }}</p>
+          {% endif %}
+
+          <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+              <i class="fas fa-book me-1"></i>
+              {{ author.book_count }} book{{ author.book_count|pluralize }}
+            </small>
+            <a
+              href="{% url 'library:author_detail' author.id %}"
+              class="btn btn-primary btn-sm"
+            >
+              <i class="fas fa-eye me-1"></i>View Books
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="text-center py-5">
+        <i class="fas fa-user-edit text-muted mb-3" style="font-size: 3rem"></i>
+        <h5 class="text-muted">No authors found</h5>
+        <p class="text-muted">
+          {% if search_query %} Try adjusting your search criteria. {% else %}
+          No authors are currently available. {% endif %}
+        </p>
+        {% if search_query %}
+        <a href="{% url 'library:author_list' %}" class="btn btn-primary">
+          <i class="fas fa-times me-1"></i>Clear Search
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="row mt-5">
+    <div class="col">
+      <nav aria-label="Authors pagination">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}"
+            >
+              <i class="fas fa-angle-double-left"></i>
+            </a>
+          </li>
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}"
+            >
+              <i class="fas fa-angle-left"></i>
+            </a>
+          </li>
+          {% endif %} {% for num in page_obj.paginator.page_range %} {% if
+          page_obj.number == num %}
+          <li class="page-item active">
+            <span class="page-link">{{ num }}</span>
+          </li>
+          {% elif num > page_obj.number|add:'-3' and num <
+          page_obj.number|add:'3' %}
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}"
+            >
+              {{ num }}
+            </a>
+          </li>
+          {% endif %} {% endfor %} {% if page_obj.has_next %}
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}"
+            >
+              <i class="fas fa-angle-right"></i>
+            </a>
+          </li>
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}"
+            >
+              <i class="fas fa-angle-double-right"></i>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
